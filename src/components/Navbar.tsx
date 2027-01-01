@@ -2,10 +2,9 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 
 const navLinks = [
-  { label: "Services", href: "#services" },
-  { label: "Gallery", href: "#gallery" },
-  { label: "Testimonials", href: "#testimonials" },
-  { label: "Contact", href: "#contact" },
+  { label: "الخدمات", href: "#services" },
+  { label: "اطلب صيانة", href: "#booking" },
+  { label: "تواصل معنا", href: "#contact" },
 ];
 
 const Navbar = () => {
@@ -13,59 +12,71 @@ const Navbar = () => {
 
   const handleClick = (href: string) => {
     setOpen(false);
-    const el = document.querySelector(href);
-    el?.scrollIntoView({ behavior: "smooth" });
+    document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-primary/90 backdrop-blur-sm">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-primary/95 backdrop-blur-sm border-b border-primary-foreground/10">
       <div className="section-padding max-w-[1400px] mx-auto flex items-center justify-between h-16">
-        <a href="#" className="font-display text-primary-foreground text-2xl tracking-wider uppercase">
-          TrimSync
+        <a href="#" className="flex items-center gap-3">
+          <img
+            src="/alazab-icon.png"
+            alt="شعار العزب"
+            className="w-9 h-9 object-contain"
+          />
+          <div className="leading-tight">
+            <span className="block font-display text-primary-foreground text-lg font-bold">
+              UberFix
+            </span>
+            <span className="block font-body text-primary-foreground/60 text-xs">
+              شركة العزب للمقاولات
+            </span>
+          </div>
         </a>
 
-        {/* Desktop */}
         <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
             <button
-              key={link.label}
+              key={link.href}
               onClick={() => handleClick(link.href)}
-              className="font-body text-primary-foreground/70 text-sm hover:text-primary-foreground transition-colors duration-200"
+              className="font-body text-primary-foreground/80 text-sm hover:text-primary-foreground transition-colors duration-200"
             >
               {link.label}
             </button>
           ))}
           <button
             onClick={() => handleClick("#booking")}
-            className="bg-accent text-accent-foreground font-body font-semibold text-sm uppercase tracking-widest px-5 py-2 hover:opacity-90 transition-opacity duration-200"
+            className="bg-accent text-accent-foreground font-body font-bold text-sm px-5 py-2 hover:opacity-90 transition-opacity duration-200"
           >
-            Book Appointment
+            احجز معاينة
           </button>
         </div>
 
-        {/* Mobile toggle */}
-        <button onClick={() => setOpen(!open)} className="md:hidden text-primary-foreground">
+        <button
+          onClick={() => setOpen(!open)}
+          className="md:hidden text-primary-foreground"
+          aria-label="القائمة"
+        >
           {open ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
-      {/* Mobile menu */}
       {open && (
-        <div className="md:hidden bg-primary border-t border-primary-foreground/10 section-padding py-6 space-y-4">
+        <div className="md:hidden bg-primary border-t border-primary-foreground/10 section-padding py-5 space-y-4">
           {navLinks.map((link) => (
             <button
-              key={link.label}
+              key={link.href}
               onClick={() => handleClick(link.href)}
-              className="block font-body text-primary-foreground/70 text-sm hover:text-primary-foreground transition-colors"
+              className="block w-full text-right font-body text-primary-foreground/85 text-sm hover:text-primary-foreground"
             >
               {link.label}
             </button>
           ))}
           <button
             onClick={() => handleClick("#booking")}
-            className="block w-full bg-accent text-accent-foreground font-body font-semibold text-sm uppercase tracking-widest px-5 py-3 hover:opacity-90 transition-opacity duration-200 text-center"
+            className="block w-full bg-accent text-accent-foreground font-body font-bold text-sm px-5 py-3 text-center hover:opacity-90"
           >
-            Book Appointment
+            احجز معاينة
           </button>
         </div>
       )}
@@ -74,3 +85,4 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
