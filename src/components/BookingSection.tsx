@@ -1,254 +1,294 @@
-import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useState, FormEvent } from "react";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
-const staff = [
-  { id: 1, name: "Marcus J.", role: "Senior Barber" },
-  { id: 2, name: "Alex R.", role: "Stylist" },
-  { id: 3, name: "David K.", role: "Master Barber" },
-];
-
 const serviceOptions = [
-  "Classic Haircut",
-  "Beard Trim & Shape",
-  "The Full Package",
-  "Hair Styling",
-  "Hot Towel Shave",
-  "Facial Treatment",
+  "السباكة وكشف التسربات",
+  "الأعمال الكهربائية",
+  "التكييف والتهوية",
+  "الدهانات والترميم",
+  "النجارة والألوميتال والأقفال",
+  "عقد صيانة فرع تجاري",
+  "أخرى",
 ];
-
-const timeSlots = [
-  "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
-  "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM",
-  "4:00 PM", "4:30 PM", "5:00 PM",
-];
-
-const getDaysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
-const getFirstDayOfMonth = (year: number, month: number) => new Date(year, month, 1).getDay();
 
 const BookingSection = () => {
   const { toast } = useToast();
-  const today = new Date();
-  const [currentMonth, setCurrentMonth] = useState(today.getMonth());
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [selectedDay, setSelectedDay] = useState<number | null>(null);
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
-  const [selectedStaff, setSelectedStaff] = useState<number | null>(null);
-  const [selectedService, setSelectedService] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
-  const [contactName, setContactName] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
-  const [contactPhone, setContactPhone] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [location, setLocation] = useState("");
+  const [propertyType, setPropertyType] = useState<"residential" | "commercial" | "other">("residential");
+  const [serviceType, setServiceType] = useState(serviceOptions[0]);
+  const [urgency, setUrgency] = useState<"normal" | "urgent">("normal");
+  const [problemDetails, setProblemDetails] = useState("");
 
-  const daysInMonth = getDaysInMonth(currentYear, currentMonth);
-  const firstDay = getFirstDayOfMonth(currentYear, currentMonth);
-  const monthName = new Date(currentYear, currentMonth).toLocaleString("default", { month: "long" });
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
 
-  const prevMonth = () => {
-    if (currentMonth === 0) { setCurrentMonth(11); setCurrentYear(currentYear - 1); }
-    else setCurrentMonth(currentMonth - 1);
-  };
+    const cleanName = fullName.trim();
+    const cleanPhone = phone.trim();
+    const cleanEmail = email.trim();
+    const cleanLocation = location.trim();
+    const cleanDetails = problemDetails.trim();
 
-  const nextMonth = () => {
-    if (currentMonth === 11) { setCurrentMonth(0); setCurrentYear(currentYear + 1); }
-    else setCurrentMonth(currentMonth + 1);
-  };
-
-  const isPast = (day: number) => {
-    const d = new Date(currentYear, currentMonth, day);
-    const t = new Date(); t.setHours(0, 0, 0, 0);
-    return d < t;
-  };
-
-  const allSelected = selectedService && selectedStaff && selectedDay && selectedTime;
-
-  const handleConfirm = () => {
-    if (!contactName.trim() || !contactEmail.trim() || !contactPhone.trim()) {
-      toast({ title: "Please fill in all contact fields", variant: "destructive" });
+    if (cleanName.length < 2 || cleanName.length > 120) {
+      toast({ title: "يرجى إدخال الاسم الكامل بشكل صحيح", variant: "destructive" });
       return;
     }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(contactEmail.trim())) {
-      toast({ title: "Please enter a valid email address", variant: "destructive" });
+    if (cleanPhone.length < 7 || cleanPhone.length > 25) {
+      toast({ title: "يرجى إدخال رقم هاتف صحيح", variant: "destructive" });
+      return;
+    }
+    if (cleanLocation.length < 2 || cleanLocation.length > 160) {
+      toast({ title: "يرجى إدخال العنوان أو المنطقة", variant: "destructive" });
+      return;
+    }
+    if (cleanEmail && cleanEmail.length > 255) {
+      toast({ title: "البريد الإلكتروني طويل جدًا", variant: "destructive" });
+      return;
+    }
+    if (cleanDetails.length > 1200) {
+      toast({ title: "وصف المشكلة يجب ألا يتجاوز 1200 حرف", variant: "destructive" });
       return;
     }
 
-    toast({
-      title: "Appointment Confirmed!",
-      description: `${selectedService} with ${staff.find((s) => s.id === selectedStaff)?.name} on ${monthName} ${selectedDay}, ${currentYear} at ${selectedTime}. Confirmation sent to ${contactEmail.trim()}.`,
-    });
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.from("maintenance_requests").insert({
+        id: crypto.randomUUID(),
+        full_name: cleanName,
+        phone: cleanPhone,
+        email: cleanEmail || null,
+        location: cleanLocation,
+        property_type: propertyType,
+        service_type: serviceType,
+        urgency,
+        problem_details: cleanDetails || null,
+      });
 
-    // Reset form
-    setSelectedService(null);
-    setSelectedStaff(null);
-    setSelectedDay(null);
-    setSelectedTime(null);
-    setContactName("");
-    setContactEmail("");
-    setContactPhone("");
+      if (error) {
+        throw error;
+      }
+
+      setSubmitted(true);
+      setFullName("");
+      setPhone("");
+      setEmail("");
+      setLocation("");
+      setProblemDetails("");
+      setUrgency("normal");
+      setPropertyType("residential");
+      toast({
+        title: "تم تسجيل طلب الصيانة بنجاح",
+        description: "سيتواصل معك فريق UberFix لتأكيد الموعد.",
+      });
+    } catch {
+      toast({
+        title: "تعذر إرسال الطلب حاليًا",
+        description: "يرجى المحاولة مرة أخرى أو الاتصال بنا على +201004006620.",
+        variant: "destructive",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <section id="booking" className="py-24 section-padding bg-primary">
-      <div className="max-w-[800px] mx-auto">
-        <h2 className="font-display text-primary-foreground text-5xl md:text-7xl uppercase tracking-tight text-center">
-          Book Your Appointment
-        </h2>
-        <p className="font-body text-primary-foreground/60 mt-4 text-center">
-          Select your service, barber, date, and time below.
-        </p>
-
-        {/* Service Selection */}
-        <div className="mt-12">
-          <label className="font-body text-primary-foreground/60 text-xs uppercase tracking-widest">Service</label>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3">
-            {serviceOptions.map((s) => (
-              <button
-                key={s}
-                onClick={() => setSelectedService(s)}
-                className={`font-body text-sm py-3 px-4 border transition-colors duration-200 ${
-                  selectedService === s
-                    ? "bg-accent text-accent-foreground border-accent"
-                    : "border-primary-foreground/20 text-primary-foreground/70 hover:border-primary-foreground/40"
-                }`}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
+    <section id="booking" className="py-24 section-padding bg-background">
+      <div className="max-w-3xl mx-auto">
+        <div className="text-center mb-12">
+          <p className="font-body text-accent text-sm font-bold mb-2">
+            نموذج الحجز
+          </p>
+          <h2 className="font-display text-foreground text-3xl sm:text-5xl font-extrabold">
+            سجّل طلب صيانة
+          </h2>
+          <p className="font-body text-muted-foreground mt-3">
+            املأ البيانات التالية وسيقوم فريق العزب بالتواصل معك لتأكيد موعد المعاينة.
+          </p>
         </div>
 
-        {/* Staff Selection */}
-        <div className="mt-10">
-          <label className="font-body text-primary-foreground/60 text-xs uppercase tracking-widest">Barber</label>
-          <div className="flex gap-3 mt-3">
-            {staff.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => setSelectedStaff(s.id)}
-                className={`flex-1 py-4 px-4 border text-center transition-colors duration-200 ${
-                  selectedStaff === s.id
-                    ? "bg-accent text-accent-foreground border-accent"
-                    : "border-primary-foreground/20 text-primary-foreground/70 hover:border-primary-foreground/40"
-                }`}
-              >
-                <span className="font-display text-lg block">{s.name}</span>
-                <span className="font-body text-xs opacity-60">{s.role}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Calendar */}
-        <div className="mt-10">
-          <div className="flex items-center justify-between mb-4">
-            <button onClick={prevMonth} className="text-primary-foreground/60 hover:text-primary-foreground">
-              <ChevronLeft size={20} />
-            </button>
-            <span className="font-display text-primary-foreground text-2xl uppercase tracking-wider">
-              {monthName} {currentYear}
-            </span>
-            <button onClick={nextMonth} className="text-primary-foreground/60 hover:text-primary-foreground">
-              <ChevronRight size={20} />
+        {submitted ? (
+          <div className="border border-accent/40 bg-accent/10 p-10 text-center">
+            <CheckCircle2 size={44} className="text-accent mx-auto mb-4" />
+            <h3 className="font-display text-foreground text-2xl font-bold">
+              تم استلام طلبك بنجاح
+            </h3>
+            <p className="font-body text-muted-foreground mt-2">
+              شكرًا لتواصلك مع UberFix. سيتواصل معك فريقنا في أقرب وقت لتحديد الموعد.
+            </p>
+            <button
+              onClick={() => setSubmitted(false)}
+              className="mt-6 bg-primary text-primary-foreground font-body font-bold text-sm px-6 py-3 hover:opacity-90"
+            >
+              إرسال طلب آخر
             </button>
           </div>
-
-          <div className="grid grid-cols-7 gap-1">
-            {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-              <div key={d} className="font-body text-primary-foreground/40 text-xs text-center py-2 uppercase">
-                {d}
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            className="border border-border bg-secondary/40 p-6 sm:p-10 space-y-6"
+          >
+            <div className="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label className="block font-body text-sm font-semibold mb-2">
+                  الاسم الكامل *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="محمد أحمد"
+                  className="w-full border border-input bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                />
               </div>
-            ))}
-            {Array.from({ length: firstDay }).map((_, i) => (
-              <div key={`empty-${i}`} />
-            ))}
-            {Array.from({ length: daysInMonth }).map((_, i) => {
-              const day = i + 1;
-              const past = isPast(day);
-              const selected = selectedDay === day;
-              return (
-                <button
-                  key={day}
-                  disabled={past}
-                  onClick={() => setSelectedDay(day)}
-                  className={`font-body text-sm py-3 text-center transition-colors duration-200 ${
-                    past
-                      ? "text-primary-foreground/20 cursor-not-allowed"
-                      : selected
-                      ? "bg-accent text-accent-foreground"
-                      : "text-primary-foreground/70 hover:bg-primary-foreground/10"
-                  }`}
-                >
-                  {day}
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
-        {/* Time Slots */}
-        {selectedDay && (
-          <div className="mt-10 animate-fade-in">
-            <label className="font-body text-primary-foreground/60 text-xs uppercase tracking-widest">Time</label>
-            <div className="grid grid-cols-3 md:grid-cols-5 gap-2 mt-3">
-              {timeSlots.map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setSelectedTime(t)}
-                  className={`font-body text-sm py-3 border transition-colors duration-200 ${
-                    selectedTime === t
-                      ? "bg-accent text-accent-foreground border-accent"
-                      : "border-primary-foreground/20 text-primary-foreground/70 hover:border-primary-foreground/40"
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
+              <div>
+                <label className="block font-body text-sm font-semibold mb-2">
+                  رقم الهاتف *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  dir="ltr"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="01000000000"
+                  className="w-full border border-input bg-background px-4 py-3 text-sm text-right focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+              </div>
             </div>
-          </div>
-        )}
 
-        {/* Contact Details & Confirm */}
-        {allSelected && (
-          <div className="mt-12 animate-fade-in">
-            <label className="font-body text-primary-foreground/60 text-xs uppercase tracking-widest">Your Details</label>
-            <div className="grid md:grid-cols-3 gap-3 mt-3">
-              <input
-                type="text"
-                placeholder="Full Name"
-                value={contactName}
-                onChange={(e) => setContactName(e.target.value)}
-                maxLength={100}
-                className="font-body text-sm py-3 px-4 bg-transparent border border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-accent focus:outline-none transition-colors"
-              />
-              <input
-                type="email"
-                placeholder="Email Address"
-                value={contactEmail}
-                onChange={(e) => setContactEmail(e.target.value)}
-                maxLength={255}
-                className="font-body text-sm py-3 px-4 bg-transparent border border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-accent focus:outline-none transition-colors"
-              />
-              <input
-                type="tel"
-                placeholder="Phone Number"
-                value={contactPhone}
-                onChange={(e) => setContactPhone(e.target.value)}
-                maxLength={20}
-                className="font-body text-sm py-3 px-4 bg-transparent border border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-accent focus:outline-none transition-colors"
+            <div className="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label className="block font-body text-sm font-semibold mb-2">
+                  البريد الإلكتروني (اختياري)
+                </label>
+                <input
+                  type="email"
+                  dir="ltr"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  className="w-full border border-input bg-background px-4 py-3 text-sm text-right focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+              </div>
+
+              <div>
+                <label className="block font-body text-sm font-semibold mb-2">
+                  المدينة / المنطقة *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="القاهرة - المعادي"
+                  className="w-full border border-input bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label className="block font-body text-sm font-semibold mb-2">
+                  نوع العقار *
+                </label>
+                <select
+                  value={propertyType}
+                  onChange={(e) =>
+                    setPropertyType(e.target.value as "residential" | "commercial" | "other")
+                  }
+                  className="w-full border border-input bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  <option value="residential">سكني (شقة / فيلا)</option>
+                  <option value="commercial">تجاري (فرع / مكتب / محل)</option>
+                  <option value="other">أخرى</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-body text-sm font-semibold mb-2">
+                  نوع الخدمة *
+                </label>
+                <select
+                  value={serviceType}
+                  onChange={(e) => setServiceType(e.target.value)}
+                  className="w-full border border-input bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  {serviceOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-body text-sm font-semibold mb-2">
+                درجة الاستعجال
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setUrgency("normal")}
+                  className={`py-3 text-sm font-semibold border transition-colors ${
+                    urgency === "normal"
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background text-foreground border-input"
+                  }`}
+                >
+                  عادي
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUrgency("urgent")}
+                  className={`py-3 text-sm font-semibold border transition-colors ${
+                    urgency === "urgent"
+                      ? "bg-accent text-accent-foreground border-accent"
+                      : "bg-background text-foreground border-input"
+                  }`}
+                >
+                  عاجل
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-body text-sm font-semibold mb-2">
+                تفاصيل المشكلة (اختياري)
+              </label>
+              <textarea
+                rows={4}
+                value={problemDetails}
+                onChange={(e) => setProblemDetails(e.target.value)}
+                placeholder="اشرح باختصار العطل أو العمل المطلوب..."
+                className="w-full border border-input bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
               />
             </div>
 
             <button
-              onClick={handleConfirm}
-              className="w-full mt-6 bg-accent text-accent-foreground font-body font-semibold text-sm uppercase tracking-widest py-4 hover:opacity-90 transition-opacity duration-200"
+              type="submit"
+              disabled={submitting}
+              className="w-full bg-accent text-accent-foreground font-body font-bold text-sm py-4 hover:opacity-90 transition-opacity disabled:opacity-60 inline-flex items-center justify-center gap-2"
             >
-              Confirm Appointment →
+              {submitting ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" />
+                  <span>جارٍ إرسال الطلب...</span>
+                </>
+              ) : (
+                <span>إرسال طلب الصيانة</span>
+              )}
             </button>
-            <p className="font-body text-primary-foreground/40 text-xs text-center mt-3">
-              {selectedService} with {staff.find((s) => s.id === selectedStaff)?.name} on {monthName} {selectedDay}, {currentYear} at {selectedTime}
-            </p>
-          </div>
+          </form>
         )}
       </div>
     </section>
