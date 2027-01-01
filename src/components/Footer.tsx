@@ -1,19 +1,54 @@
 const Footer = () => {
   return (
-    <footer className="bg-primary section-padding py-12">
+    <footer className="bg-primary section-padding py-10 border-t border-primary-foreground/10">
       <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-        <span className="font-display text-primary-foreground text-xl tracking-wider uppercase">
-          TrimSync
-        </span>
-        <p className="font-body text-primary-foreground/40 text-sm">
-          © {new Date().getFullYear()} TrimSync. All rights reserved.
+        <div className="flex items-center gap-3">
+          <img
+            src="/alazab-icon.png"
+            alt="شعار العزب"
+            className="w-8 h-8 object-contain"
+          />
+          <span className="font-display text-primary-foreground text-lg font-bold">
+            UberFix — شركة العزب
+          </span>
+        </div>
+
+        <p className="font-body text-primary-foreground/60 text-sm">
+          © {new Date().getFullYear()} شركة العزب للمقاولات المتكاملة. جميع الحقوق محفوظة.
         </p>
-        <div className="flex gap-6">
-          <a href="#" className="font-body text-primary-foreground/40 text-sm hover:text-primary-foreground transition-colors">
-            Instagram
+
+        <div className="flex flex-wrap justify-center gap-5 text-sm">
+          <a
+            href="https://alazab.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+          >
+            الموقع الرسمي
           </a>
-          <a href="#" className="font-body text-primary-foreground/40 text-sm hover:text-primary-foreground transition-colors">
-            TikTok
+          <a
+            href="https://www.facebook.com/alazab24"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+          >
+            فيس بوك
+          </a>
+          <a
+            href="https://www.instagram.com/alazab.co/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+          >
+            انستجرام
+          </a>
+          <a
+            href="https://www.youtube.com/@al-azab_co"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+          >
+            يوتيوب
           </a>
         </div>
       </div>
