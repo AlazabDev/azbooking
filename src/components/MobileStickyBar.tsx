@@ -4,12 +4,12 @@ const MobileStickyBar = () => {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-primary border-t border-primary-foreground/10 p-4">
+    <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-primary border-t border-primary-foreground/10 p-3">
       <button
         onClick={scrollToBooking}
-        className="w-full bg-accent text-accent-foreground font-body font-semibold text-sm uppercase tracking-widest py-3 hover:opacity-90 transition-opacity duration-200"
+        className="w-full bg-accent text-accent-foreground font-body font-bold text-sm py-3 hover:opacity-90 transition-opacity"
       >
-        Book Appointment →
+        اطلب صيانة الآن
       </button>
     </div>
   );
