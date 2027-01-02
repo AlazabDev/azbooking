@@ -14,8 +14,29 @@ export type Database = {
   }
   public: {
     Tables: {
+      maintenance_appointment_slots: {
+        Row: {
+          appointment_date: string
+          appointment_time: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_date: string
+          appointment_time: string
+          created_at?: string
+        }
+        Update: {
+          appointment_date?: string
+          appointment_time?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       maintenance_requests: {
         Row: {
+          appointment_date: string | null
+          appointment_time: string | null
           created_at: string
           email: string | null
           full_name: string
@@ -29,6 +50,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          appointment_date?: string | null
+          appointment_time?: string | null
           created_at?: string
           email?: string | null
           full_name: string
@@ -41,6 +64,8 @@ export type Database = {
           urgency?: string
         }
         Update: {
+          appointment_date?: string | null
+          appointment_time?: string | null
           created_at?: string
           email?: string | null
           full_name?: string
