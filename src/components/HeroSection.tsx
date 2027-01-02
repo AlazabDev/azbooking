@@ -1,4 +1,5 @@
 import { ArrowLeft, PhoneCall, ShieldCheck } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const highlights = [
   { value: "+4,800", label: "وحدة سكنية مخدومة" },
@@ -8,10 +9,6 @@ const highlights = [
 ];
 
 const HeroSection = () => {
-  const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
     <section className="relative min-h-[90vh] pt-24 pb-16 flex flex-col justify-between bg-primary text-primary-foreground overflow-hidden">
       <div className="section-padding max-w-[1400px] mx-auto w-full my-auto py-12">
@@ -31,13 +28,13 @@ const HeroSection = () => {
           </p>
 
           <div className="flex flex-wrap items-center gap-4 mt-10">
-            <button
-              onClick={() => scrollTo("booking")}
+            <Link
+              to="/booking"
               className="inline-flex items-center gap-2 bg-accent text-accent-foreground font-body font-bold text-sm px-8 py-4 hover:opacity-90 transition-opacity"
             >
-              <span>اطلب صيانة الآن</span>
+              <span>احجز موعد الآن</span>
               <ArrowLeft size={18} />
-            </button>
+            </Link>
 
             <a
               href="tel:+201004006620"
@@ -70,4 +67,3 @@ const HeroSection = () => {
 };
 
 export default HeroSection;
-
